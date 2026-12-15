@@ -1,46 +1,70 @@
 /**
  * ShopEase Orders & Confirmation Logic (orders.js)
+ * Fetches authenticated user's orders from GET /api/orders.
  */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const { formatINR } = window.ShopEaseData;
-  const { getDemoOrders, getLastOrderNumber, clearLastOrderNumber } = window.ShopEaseStorage;
+document.addEventListener("DOMContentLoaded", async () => {
+  const { get, formatINR } = window.ShopEaseAPI;
+  const { init, getUser } = window.ShopEaseStorage;
   const { escapeHTML } = window.ShopEaseUI;
 
   const confirmHost = document.getElementById("order-confirmation-host");
   const listHost = document.getElementById("orders-list-host");
 
-  const params = new URLSearchParams(window.location.search);
-  const confirmedParam = params.get("confirmed") || getLastOrderNumber();
-  const orders = getDemoOrders();
+  listHost.innerHTML = `<div class="skeleton" style="height: 220px;"></div>`;
 
+  await init();
+  const user = getUser();
+
+  if (!user) {
+    listHost.innerHTML = `
+      <div class="state-box">
+        <h2 class="state-box__title">Sign in to view your orders</h2>
+        <p class="state-box__text">Order history is private to your account. Please sign in to view your placed orders.</p>
+        <a href="login.html?redirect=orders.html" class="btn btn-primary">Sign In</a>
+      </div>
+    `;
+    return;
+  }
+
+  let orders = [];
+  try {
+    const res = await get("/api/orders");
+    orders = res.orders || [];
+  } catch (err) {
+    listHost.innerHTML = `
+      <div class="state-box">
+        <h2 class="state-box__title">Unable to load orders</h2>
+        <p class="state-box__text">${escapeHTML(err.message)}</p>
+      </div>
+    `;
+    return;
+  }
+
+  const confirmedParam = new URLSearchParams(window.location.search).get("confirmed");
   if (confirmedParam) {
     const matched = orders.find((o) => o.orderNumber === confirmedParam);
     if (matched) {
       confirmHost.innerHTML = `
         <div class="alert alert-success" style="margin-bottom: var(--space-6); padding: var(--space-5); display: block;">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2);">
-            <strong style="font-size: 1.1rem;">Order Confirmed (Prototype): #${escapeHTML(matched.orderNumber)}</strong>
+            <strong style="font-size: 1.1rem;">Order Confirmed: #${escapeHTML(matched.orderNumber)}</strong>
             <span class="badge badge-success">${escapeHTML(matched.orderStatus)}</span>
           </div>
           <p style="margin: 0 0 var(--space-2);">
-            Thank you, ${escapeHTML(matched.shippingAddress.fullName)}. Your demo order total of <strong>${formatINR(matched.totalAmount)}</strong> (${escapeHTML(matched.paymentMethod)} &mdash; ${escapeHTML(matched.paymentStatus)}) has been recorded locally.
+            Thank you, ${escapeHTML(matched.shippingAddress.fullName)}. Your order total of <strong>${formatINR(matched.totalAmount)}</strong> (${escapeHTML(matched.paymentMethod)} &mdash; ${escapeHTML(matched.paymentStatus)}) has been placed.
           </p>
           <a href="products.html" class="btn btn-primary btn-sm" style="margin-top: var(--space-2);">Continue Shopping</a>
         </div>
       `;
-      clearLastOrderNumber();
     }
   }
 
   if (orders.length === 0) {
     listHost.innerHTML = `
       <div class="state-box">
-        <div class="state-box__icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-        </div>
         <h2 class="state-box__title">No orders yet</h2>
-        <p class="state-box__text">When you place a demo order at checkout, it will appear here in your order history.</p>
+        <p class="state-box__text">When you place an order at checkout, it will appear here in your order history.</p>
         <a href="products.html" class="btn btn-primary">Start Shopping</a>
       </div>
     `;

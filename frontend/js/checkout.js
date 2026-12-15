@@ -1,33 +1,45 @@
 /**
  * ShopEase Checkout Logic (checkout.js)
- * Validates shipping fields, renders order summary, supports Cash on Delivery
- * and a clearly labelled Simulated Demo Payment, and prevents duplicate submission.
+ * Submits shipping address & payment method to POST /api/orders.
+ * Server validates cart, stock, prices, and calculates final totals.
  */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const { formatINR, getProductById, calculateShipping } = window.ShopEaseData;
-  const { getCart, clearCart, getDemoUser, addDemoOrder } = window.ShopEaseStorage;
+document.addEventListener("DOMContentLoaded", async () => {
+  const { post, formatINR } = window.ShopEaseAPI;
+  const { init, getUser, fetchCart, refreshSessionAndCart } = window.ShopEaseStorage;
   const { escapeHTML, showToast } = window.ShopEaseUI;
 
   const host = document.getElementById("checkout-host");
+  host.innerHTML = `<div class="skeleton" style="height: 320px;"></div>`;
 
-  const resolvedItems = getCart()
-    .map((entry) => {
-      const product = getProductById(entry.productId);
-      if (!product || product.stock <= 0) return null;
-      const qty = Math.min(Math.max(1, entry.quantity), product.stock);
-      return {
-        productId: product.id,
-        name: product.name,
-        image: product.images[0],
-        unitPrice: product.price,
-        quantity: qty,
-        lineTotal: product.price * qty,
-      };
-    })
-    .filter(Boolean);
+  await init();
+  const user = getUser();
 
-  if (resolvedItems.length === 0) {
+  if (!user) {
+    host.innerHTML = `
+      <div class="state-box">
+        <h2 class="state-box__title">Sign in required for checkout</h2>
+        <p class="state-box__text">Please sign in to your ShopEase account to place an order.</p>
+        <a href="login.html?redirect=checkout.html" class="btn btn-primary">Sign In to Continue</a>
+      </div>
+    `;
+    return;
+  }
+
+  let cart;
+  try {
+    cart = await fetchCart();
+  } catch (err) {
+    host.innerHTML = `
+      <div class="state-box">
+        <h2 class="state-box__title">Unable to load checkout</h2>
+        <p class="state-box__text">${escapeHTML(err.message)}</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (!cart.items || cart.items.length === 0) {
     host.innerHTML = `
       <div class="state-box">
         <h2 class="state-box__title">No items to check out</h2>
@@ -38,19 +50,18 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  const subtotal = resolvedItems.reduce((sum, item) => sum + item.lineTotal, 0);
-  const shippingCost = calculateShipping(subtotal);
-  const totalAmount = subtotal + shippingCost;
-  const demoUser = getDemoUser();
+  const { items, subtotal, shippingCost, totalAmount } = cart;
 
   host.innerHTML = `
     <div class="split-layout">
       <form id="checkout-form" class="card" style="padding: var(--space-6);" novalidate>
         <h2 class="summary-card__title">Shipping Information</h2>
 
+        <div id="checkout-error-alert" class="alert alert-error hidden" style="margin-bottom: var(--space-4);" role="alert"></div>
+
         <div class="form-group">
           <label for="ship-name" class="form-label">Recipient full name <span class="required-mark">*</span></label>
-          <input type="text" id="ship-name" class="form-input" placeholder="Aarav Sharma" value="${escapeHTML(demoUser?.name || "")}" required />
+          <input type="text" id="ship-name" class="form-input" placeholder="Aarav Sharma" value="${escapeHTML(user.name || "")}" required />
           <span class="form-error" id="ship-name-error"></span>
         </div>
 
@@ -100,12 +111,12 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="radio" name="paymentMethod" value="Simulated Demo Payment" />
           <div>
             <strong>Simulated Demo Payment (Test Flow)</strong>
-            <div class="form-hint">Marks order as demo-paid for prototype testing. No real payment or card data is used.</div>
+            <div class="form-hint">Marks order as demo-paid for MVP testing. No real card or UPI details are collected.</div>
           </div>
         </label>
 
         <button type="submit" class="btn btn-primary btn-lg btn-block" id="place-order-btn" style="margin-top: var(--space-4);">
-          Place Demo Order (${formatINR(totalAmount)})
+          Place Order (${formatINR(totalAmount)})
         </button>
       </form>
 
@@ -113,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <h2 class="summary-card__title">Order Summary</h2>
 
         <div class="order-card__items" style="margin-bottom: var(--space-4);">
-          ${resolvedItems
+          ${items
             .map(
               (item) => `
             <div class="order-line">
@@ -147,6 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const form = document.getElementById("checkout-form");
   const submitBtn = document.getElementById("place-order-btn");
+  const errorAlert = document.getElementById("checkout-error-alert");
   let isSubmitting = false;
 
   function validateField(inputId, errorId, validator) {
@@ -159,9 +171,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return { valid: !message, value: val };
   }
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+    errorAlert.classList.add("hidden");
 
     const nameRes = validateField("ship-name", "ship-name-error", (v) =>
       !v ? "Recipient name is required." : v.length < 2 ? "Enter a valid full name." : ""
@@ -200,33 +213,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const paymentMethod =
       form.querySelector('input[name="paymentMethod"]:checked')?.value || "Cash on Delivery";
-    const paymentStatus =
-      paymentMethod === "Simulated Demo Payment" ? "Simulated Paid (Demo)" : "Pending (COD)";
 
-    const orderNumber = `SE-${Date.now().toString().slice(-6)}`;
-    const newOrder = {
-      orderNumber,
-      createdAt: new Date().toISOString(),
-      items: resolvedItems,
-      subtotal,
-      shippingCost,
-      totalAmount,
-      paymentMethod,
-      paymentStatus,
-      orderStatus: "Confirmed",
-      shippingAddress: {
-        fullName: nameRes.value,
-        phone: phoneRes.value,
-        address: addrRes.value,
-        city: cityRes.value,
-        state: stateRes.value,
-        pinCode: pinRes.value,
-      },
-    };
+    try {
+      const res = await post("/api/orders", {
+        shippingAddress: {
+          fullName: nameRes.value,
+          phone: phoneRes.value,
+          address: addrRes.value,
+          city: cityRes.value,
+          state: stateRes.value,
+          pinCode: pinRes.value,
+        },
+        paymentMethod,
+      });
 
-    addDemoOrder(newOrder);
-    clearCart();
-
-    window.location.href = `orders.html?confirmed=${encodeURIComponent(orderNumber)}`;
+      await refreshSessionAndCart();
+      window.location.href = `orders.html?confirmed=${encodeURIComponent(res.order.orderNumber)}`;
+    } catch (err) {
+      errorAlert.textContent = err.message || "Could not place order. Please try again.";
+      errorAlert.classList.remove("hidden");
+      showToast(err.message || "Order failed.", "error");
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = `Place Order (${formatINR(totalAmount)})`;
+    }
   });
 });

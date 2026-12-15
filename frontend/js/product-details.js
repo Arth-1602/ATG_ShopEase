@@ -1,9 +1,10 @@
 /**
  * ShopEase Product Details Logic (product-details.js)
+ * Fetches product details and related products from /api/products/:id.
  */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const { PRODUCTS, formatINR, getProductById } = window.ShopEaseData;
+document.addEventListener("DOMContentLoaded", async () => {
+  const { get, formatINR } = window.ShopEaseAPI;
   const { createProductCard, escapeHTML, showToast } = window.ShopEaseUI;
 
   const host = document.getElementById("product-details-host");
@@ -13,17 +14,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const params = new URLSearchParams(window.location.search);
   const productId = params.get("id");
-  const product = productId ? getProductById(productId) : null;
 
-  if (!product) {
+  if (!productId) {
     document.title = "Product Not Found — ShopEase";
     host.innerHTML = `
       <div class="state-box">
-        <div class="state-box__icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        </div>
         <h1 class="state-box__title">Product not found</h1>
-        <p class="state-box__text">The product you requested is unavailable or the link may be outdated.</p>
+        <p class="state-box__text">No product identifier was provided in the link.</p>
+        <a href="products.html" class="btn btn-primary">Browse All Products</a>
+      </div>
+    `;
+    return;
+  }
+
+  host.innerHTML = `<div class="skeleton" style="height: 420px;"></div>`;
+
+  let product;
+  let related = [];
+  try {
+    const data = await get(`/api/products/${encodeURIComponent(productId)}`);
+    product = data.product;
+    related = data.related || [];
+  } catch (err) {
+    document.title = "Product Not Found — ShopEase";
+    host.innerHTML = `
+      <div class="state-box">
+        <h1 class="state-box__title">Product not found</h1>
+        <p class="state-box__text">${escapeHTML(err.message || "The product you requested is unavailable.")}</p>
         <a href="products.html" class="btn btn-primary">Browse All Products</a>
       </div>
     `;
@@ -90,7 +107,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
 
         <div style="margin-bottom: var(--space-4);">${stockBadge}</div>
-
         <p class="details-info__desc">${escapeHTML(product.description)}</p>
 
         <div class="form-group" style="margin-bottom: var(--space-2);">
@@ -128,7 +144,6 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
   `;
 
-  // Gallery thumbnail switching
   const mainImg = document.getElementById("main-product-image");
   host.querySelectorAll(".details-thumb").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -138,7 +153,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Quantity controls & Add to Cart
   if (!outOfStock) {
     const qtyInput = document.getElementById("details-qty");
     const decBtn = document.getElementById("qty-dec");
@@ -165,17 +179,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     qtyInput.addEventListener("change", clampQty);
 
-    addBtn.addEventListener("click", () => {
+    addBtn.addEventListener("click", async () => {
       const qty = clampQty();
-      const res = window.ShopEaseStorage.addToCart(product.id, qty);
+      addBtn.disabled = true;
+      addBtn.textContent = "Adding...";
+      const res = await window.ShopEaseStorage.addToCart(product._id, qty);
+      addBtn.disabled = false;
+      addBtn.textContent = "Add to Cart";
+
+      if (res.requiresAuth) {
+        showToast(res.message, "error");
+        setTimeout(() => {
+          const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
+          window.location.href = `login.html?redirect=${returnTo}`;
+        }, 900);
+        return;
+      }
       showToast(res.message, res.ok ? "success" : "error");
     });
   }
-
-  // Related products
-  const related = PRODUCTS.filter(
-    (p) => p.isActive && p.categoryId === product.categoryId && p.id !== product.id
-  ).slice(0, 4);
 
   if (related.length > 0) {
     relatedSection.classList.remove("hidden");

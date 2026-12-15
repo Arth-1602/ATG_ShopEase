@@ -1,17 +1,15 @@
 /**
  * ShopEase Authentication Forms Logic (auth.js)
- * Phase 1: Client-side validation, password policy checks, show/hide toggle,
- * and UI-only demo preview state (no fake secure auth or password storage).
+ * Connects login.html and register.html to /api/auth/login and /api/auth/register.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const { setDemoUser } = window.ShopEaseStorage;
+  const { login, register } = window.ShopEaseStorage;
   const { showToast } = window.ShopEaseUI;
 
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const PASSWORD_POLICY_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
-  // Password show/hide toggles
   document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.getAttribute("data-toggle-password");
@@ -32,11 +30,24 @@ document.addEventListener("DOMContentLoaded", () => {
     return !message;
   }
 
+  function showServerAlert(message) {
+    const alertEl = document.getElementById("auth-alert");
+    if (!alertEl) return;
+    if (!message) {
+      alertEl.classList.add("hidden");
+      alertEl.textContent = "";
+    } else {
+      alertEl.classList.remove("hidden");
+      alertEl.textContent = message;
+    }
+  }
+
   // Login Form
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
-    loginForm.addEventListener("submit", (e) => {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      showServerAlert("");
       const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
 
@@ -62,21 +73,25 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.disabled = true;
       submitBtn.textContent = "Signing in...";
 
-      const displayName = email.split("@")[0].replace(/[._-]+/g, " ");
-      const formattedName = displayName.replace(/\b\w/g, (c) => c.toUpperCase());
-      setDemoUser({ name: formattedName || "Customer", email });
-
-      showToast("Signed in (Phase 1 UI preview).", "success");
-      const redirect = new URLSearchParams(window.location.search).get("redirect");
-      window.location.href = redirect || "account.html";
+      try {
+        await login(email, password);
+        showToast("Signed in successfully.", "success");
+        const redirect = new URLSearchParams(window.location.search).get("redirect");
+        window.location.href = redirect && !redirect.startsWith("http") ? redirect : "account.html";
+      } catch (err) {
+        showServerAlert(err.message || "Unable to sign in.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
     });
   }
 
   // Registration Form
   const registerForm = document.getElementById("register-form");
   if (registerForm) {
-    registerForm.addEventListener("submit", (e) => {
+    registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      showServerAlert("");
       const name = document.getElementById("reg-name").value.trim();
       const email = document.getElementById("reg-email").value.trim();
       const password = document.getElementById("reg-password").value;
@@ -128,9 +143,15 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.disabled = true;
       submitBtn.textContent = "Creating account...";
 
-      setDemoUser({ name, email });
-      showToast("Account preview created (Phase 1).", "success");
-      window.location.href = "account.html";
+      try {
+        await register(name, email, password);
+        showToast("Account created successfully.", "success");
+        window.location.href = "account.html";
+      } catch (err) {
+        showServerAlert(err.message || "Unable to create account.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Account";
+      }
     });
   }
 });

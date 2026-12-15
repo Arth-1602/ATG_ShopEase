@@ -2,25 +2,26 @@
  * ShopEase Account Page Logic (account.js)
  */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const { getDemoUser, clearDemoUser, getDemoOrders, getCartCount } = window.ShopEaseStorage;
+document.addEventListener("DOMContentLoaded", async () => {
+  const { get } = window.ShopEaseAPI;
+  const { init, getUser, getCartCount, logout } = window.ShopEaseStorage;
   const { escapeHTML, showToast } = window.ShopEaseUI;
 
   const host = document.getElementById("account-host");
+  host.innerHTML = `<div class="skeleton" style="height: 220px;"></div>`;
 
-  function renderAccount() {
-    const user = getDemoUser();
+  await init();
+
+  async function renderAccount() {
+    const user = getUser();
 
     if (!user) {
       host.innerHTML = `
         <div class="state-box">
-          <div class="state-box__icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
           <h2 class="state-box__title">Sign in to view your account</h2>
-          <p class="state-box__text">Sign in or create a prototype account to preview your profile and order history.</p>
+          <p class="state-box__text">Sign in or create an account to manage your cart and view order history.</p>
           <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
-            <a href="login.html" class="btn btn-primary">Sign In</a>
+            <a href="login.html?redirect=account.html" class="btn btn-primary">Sign In</a>
             <a href="register.html" class="btn btn-secondary">Create Account</a>
           </div>
         </div>
@@ -28,20 +29,22 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const orderCount = getDemoOrders().length;
+    let orderCount = 0;
+    try {
+      const ordRes = await get("/api/orders");
+      orderCount = (ordRes.orders || []).length;
+    } catch {
+      orderCount = 0;
+    }
+
     const cartCount = getCartCount();
 
     host.innerHTML = `
-      <div class="alert alert-info" style="margin-bottom: var(--space-5);">
-        <strong>Phase 1 UI Preview:</strong>
-        <span>Profile information is stored locally for frontend preview. Server-side sessions and account protection will be added in Phase 2.</span>
-      </div>
-
       <div class="account-grid">
         <div class="card" style="padding: var(--space-6);">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
             <h2 style="margin: 0; font-size: 1.2rem; color: var(--color-navy);">Profile Details</h2>
-            <span class="badge badge-primary">Customer (Demo)</span>
+            <span class="badge badge-primary">${escapeHTML(user.role || "customer")}</span>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-6);">
@@ -79,12 +82,16 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      clearDemoUser();
-      showToast("Signed out of prototype preview.");
-      renderAccount();
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      try {
+        await logout();
+        showToast("Signed out successfully.");
+        renderAccount();
+      } catch (err) {
+        showToast(err.message || "Could not sign out.", "error");
+      }
     });
   }
 
-  renderAccount();
+  await renderAccount();
 });

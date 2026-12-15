@@ -1,8 +1,7 @@
 /**
  * ShopEase Shared Layout & UI Helpers (layout.js)
- * ---------------------------------------------------------------------------
- * Renders the shared announcement strip, responsive header + mobile drawer,
- * footer, toast notifications, and reusable product cards.
+ * Renders the shared header, mobile drawer, footer, toast notifications,
+ * and reusable product cards connected to live backend APIs.
  */
 
 window.ShopEaseUI = (() => {
@@ -34,14 +33,14 @@ window.ShopEaseUI = (() => {
 
     setTimeout(() => {
       toast.remove();
-    }, 3000);
+    }, 3200);
   }
 
   function renderHeader() {
     const headerHost = document.getElementById("site-header-host");
     if (!headerHost) return;
 
-    const user = window.ShopEaseStorage.getDemoUser();
+    const user = window.ShopEaseStorage.getUser();
     const cartCount = window.ShopEaseStorage.getCartCount();
     const urlParams = new URLSearchParams(window.location.search);
     const currentSearch = PAGE_NAME === "products.html" ? urlParams.get("search") || "" : "";
@@ -69,7 +68,7 @@ window.ShopEaseUI = (() => {
     headerHost.innerHTML = `
       <a class="skip-link" href="#main-content">Skip to main content</a>
       <div class="announcement-bar">
-        <span><strong>ShopEase Prototype:</strong> Free shipping on orders ₹999+ &bull; Cash on Delivery &amp; Demo Checkout</span>
+        <span><strong>ShopEase:</strong> Free shipping on orders ₹999+ &bull; Cash on Delivery &amp; Demo Checkout</span>
       </div>
       <header class="site-header">
         <div class="container header-inner">
@@ -157,20 +156,17 @@ window.ShopEaseUI = (() => {
       </header>
     `;
 
-    // Wire search forms
     headerHost.querySelectorAll("[data-header-search]").forEach((form) => {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const input = form.querySelector("input");
         const query = (input?.value || "").trim();
-        const target = query
+        window.location.href = query
           ? `products.html?search=${encodeURIComponent(query)}`
           : "products.html";
-        window.location.href = target;
       });
     });
 
-    // Wire mobile menu toggle
     const toggleBtn = document.getElementById("mobile-menu-toggle");
     const drawer = document.getElementById("mobile-drawer");
     if (toggleBtn && drawer) {
@@ -195,7 +191,7 @@ window.ShopEaseUI = (() => {
                 <span>ShopEase</span>
               </a>
               <p class="footer-desc">
-                Your Shopping, Made Easier. A clean, responsive e-commerce MVP prototype built for the AI Tech Gen Internship.
+                Your Shopping, Made Easier. A clean, responsive full-stack e-commerce MVP built for the AI Tech Gen Internship.
               </p>
             </div>
 
@@ -230,8 +226,8 @@ window.ShopEaseUI = (() => {
           </div>
 
           <div class="footer-bottom">
-            <span>&copy; 2026 ShopEase MVP Prototype. Demo catalogue data only.</span>
-            <span>Phase 1 &mdash; Frontend Prototype</span>
+            <span>&copy; 2026 ShopEase MVP. Demo catalogue data only.</span>
+            <span>Full-Stack MVP</span>
           </div>
         </div>
       </footer>
@@ -246,7 +242,8 @@ window.ShopEaseUI = (() => {
   }
 
   function createProductCard(product) {
-    const { formatINR } = window.ShopEaseData;
+    const { formatINR } = window.ShopEaseAPI;
+    const productId = product._id || product.id;
     const hasDiscount =
       typeof product.originalPrice === "number" &&
       product.originalPrice > product.price;
@@ -258,14 +255,14 @@ window.ShopEaseUI = (() => {
     const card = document.createElement("article");
     card.className = "product-card";
     card.innerHTML = `
-      <a href="product-details.html?id=${encodeURIComponent(product.id)}" class="product-card__media">
+      <a href="product-details.html?id=${encodeURIComponent(productId)}" class="product-card__media">
         <img src="${escapeHTML(product.images[0])}" alt="${escapeHTML(product.name)}" loading="lazy" />
         ${hasDiscount ? `<span class="product-card__discount">-${discountPct}%</span>` : ""}
       </a>
       <div class="product-card__body">
         <span class="product-card__category">${escapeHTML(product.category)}</span>
         <h3 class="product-card__title">
-          <a href="product-details.html?id=${encodeURIComponent(product.id)}">${escapeHTML(product.name)}</a>
+          <a href="product-details.html?id=${encodeURIComponent(productId)}">${escapeHTML(product.name)}</a>
         </h3>
         <div class="product-card__price-row">
           <span class="product-card__price">${formatINR(product.price)}</span>
@@ -275,12 +272,12 @@ window.ShopEaseUI = (() => {
           <button
             type="button"
             class="btn btn-primary btn-sm btn-block"
-            data-add-cart="${escapeHTML(product.id)}"
+            data-add-cart="${escapeHTML(productId)}"
             ${outOfStock ? "disabled" : ""}
           >
             ${outOfStock ? "Out of Stock" : "Add to Cart"}
           </button>
-          <a href="product-details.html?id=${encodeURIComponent(product.id)}" class="btn btn-secondary btn-sm">
+          <a href="product-details.html?id=${encodeURIComponent(productId)}" class="btn btn-secondary btn-sm">
             Details
           </a>
         </div>
@@ -289,8 +286,22 @@ window.ShopEaseUI = (() => {
 
     const addBtn = card.querySelector("[data-add-cart]");
     if (addBtn && !outOfStock) {
-      addBtn.addEventListener("click", () => {
-        const res = window.ShopEaseStorage.addToCart(product.id, 1);
+      addBtn.addEventListener("click", async () => {
+        addBtn.disabled = true;
+        const originalText = addBtn.textContent;
+        addBtn.textContent = "Adding...";
+        const res = await window.ShopEaseStorage.addToCart(productId, 1);
+        addBtn.disabled = false;
+        addBtn.textContent = originalText;
+
+        if (res.requiresAuth) {
+          showToast(res.message, "error");
+          setTimeout(() => {
+            const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = `login.html?redirect=${returnTo}`;
+          }, 900);
+          return;
+        }
         showToast(res.message, res.ok ? "success" : "error");
       });
     }
@@ -298,9 +309,10 @@ window.ShopEaseUI = (() => {
     return card;
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     renderHeader();
     renderFooter();
+    await window.ShopEaseStorage.init();
   });
 
   window.addEventListener("shopease:cart-updated", updateCartBadge);
