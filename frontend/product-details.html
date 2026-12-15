@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — ShopEase</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main id="main-content" class="section">
+    <div class="container">
+      <div id="product-details-host"></div>
+
+      <section id="related-section" class="section hidden" aria-labelledby="related-heading" style="padding-bottom: 0;">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="related-heading">Related Products</h2>
+            <p class="section-subtitle">More items from this category</p>
+          </div>
+          <a href="products.html" class="section-link" id="related-category-link">View category &rarr;</a>
+        </div>
+        <div class="product-grid product-grid--4col" id="related-products-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/product-details.js"></script>
+</body>
+</html>

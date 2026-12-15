@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — ShopEase</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main id="main-content" class="container auth-wrapper">
+    <div class="auth-card">
+      <h1 class="auth-card__title">Create an account</h1>
+      <p class="auth-card__subtitle">Register to preview the ShopEase customer experience.</p>
+
+      <div class="alert alert-info" style="margin-bottom: var(--space-5);">
+        <strong>Prototype Mode:</strong>
+        <span>Passwords are validated on the client and never stored in localStorage. Real bcrypt hashing and MongoDB accounts will be added in Phase 2.</span>
+      </div>
+
+      <div id="auth-alert" class="alert alert-error hidden" style="margin-bottom: var(--space-4);" role="alert"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="reg-name" class="form-label">Full name <span class="required-mark">*</span></label>
+          <input
+            type="text"
+            id="reg-name"
+            name="name"
+            class="form-input"
+            placeholder="Aarav Sharma"
+            autocomplete="name"
+            required
+          />
+          <span class="form-error" id="reg-name-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email" class="form-label">Email address <span class="required-mark">*</span></label>
+          <input
+            type="email"
+            id="reg-email"
+            name="email"
+            class="form-input"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+          <span class="form-error" id="reg-email-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password" class="form-label">Password <span class="required-mark">*</span></label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="reg-password"
+              name="password"
+              class="form-input"
+              placeholder="Create a strong password"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="password-toggle" data-toggle-password="reg-password" aria-label="Show password">
+              Show
+            </button>
+          </div>
+          <span class="form-hint">Minimum 8 characters, including at least 1 letter and 1 number.</span>
+          <span class="form-error" id="reg-password-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-confirm" class="form-label">Confirm password <span class="required-mark">*</span></label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="reg-confirm"
+              name="confirmPassword"
+              class="form-input"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="password-toggle" data-toggle-password="reg-confirm" aria-label="Show confirm password">
+              Show
+            </button>
+          </div>
+          <span class="form-error" id="reg-confirm-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="register-submit-btn">
+          Create Account
+        </button>
+      </form>
+
+      <div class="auth-card__footer">
+        Already have an account? <a href="login.html">Sign in</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

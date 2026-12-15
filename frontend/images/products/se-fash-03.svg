@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Everyday Canvas Sneakers">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <path d="M96 184 C112 152, 152 146, 174 118 L202 124 C216 146, 242 156, 286 164 C300 168, 304 186, 298 198 L96 198 Z" fill="#142B4A"/>
+    <rect x="92" y="196" width="212" height="18" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="168" y1="138" x2="196" y2="144" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <line x1="160" y1="150" x2="188" y2="156" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  
+  </g>
+</svg>

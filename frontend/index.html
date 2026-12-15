@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase — Your Shopping, Made Easier</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">ShopEase &bull; Your Shopping, Made Easier</span>
+          <h1 class="hero-title" id="hero-heading">Everyday essentials, thoughtfully organized.</h1>
+          <p class="hero-text">
+            Browse electronics, fashion, home &amp; living, accessories, beauty, and sports gear with clear INR pricing and a simple checkout flow.
+          </p>
+          <div class="hero-actions">
+            <a href="products.html" class="btn btn-primary btn-lg">Shop Now</a>
+            <a href="products.html?sort=newest" class="btn btn-secondary btn-lg">Explore New Arrivals</a>
+          </div>
+        </div>
+
+        <div class="hero-visual" id="hero-showcase" aria-label="Featured product preview">
+          <!-- Populated by js/home.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="section" aria-labelledby="categories-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="categories-heading">Shop by Category</h2>
+            <p class="section-subtitle">Jump straight to the products you need</p>
+          </div>
+          <a href="products.html" class="section-link">View all products &rarr;</a>
+        </div>
+        <div class="category-grid" id="home-categories"></div>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section" aria-labelledby="featured-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="featured-heading">Featured Products</h2>
+            <p class="section-subtitle">Popular picks from our demo catalogue</p>
+          </div>
+          <a href="products.html" class="section-link">Browse catalogue &rarr;</a>
+        </div>
+        <div class="product-grid product-grid--4col" id="home-featured-products"></div>
+      </div>
+    </section>
+
+    <!-- New Arrivals -->
+    <section class="section" aria-labelledby="new-arrivals-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="new-arrivals-heading">New Arrivals</h2>
+            <p class="section-subtitle">Recently added items across categories</p>
+          </div>
+          <a href="products.html?sort=newest" class="section-link">See all new arrivals &rarr;</a>
+        </div>
+        <div class="product-grid product-grid--4col" id="home-new-arrivals"></div>
+      </div>
+    </section>
+
+    <!-- Trust / Prototype Information Section -->
+    <section class="section trust-section" aria-labelledby="trust-heading">
+      <div class="container">
+        <h2 class="sr-only" id="trust-heading">Why ShopEase</h2>
+        <div class="trust-grid">
+          <div class="trust-item">
+            <div class="trust-item__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div>
+              <h3 class="trust-item__title">Clear INR Pricing</h3>
+              <p class="trust-item__text">Transparent item prices, shipping rules (free at ₹999+), and order totals shown upfront.</p>
+            </div>
+          </div>
+
+          <div class="trust-item">
+            <div class="trust-item__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </div>
+            <div>
+              <h3 class="trust-item__title">Cash on Delivery &amp; Demo Pay</h3>
+              <p class="trust-item__text">Supports Cash on Delivery and a clearly labelled simulated payment option—no card details collected.</p>
+            </div>
+          </div>
+
+          <div class="trust-item">
+            <div class="trust-item__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c2.12 0 4.07.74 5.61 1.97"/></svg>
+            </div>
+            <div>
+              <h3 class="trust-item__title">Easy Order History</h3>
+              <p class="trust-item__text">Review your placed prototype orders and itemized summaries anytime in your account.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

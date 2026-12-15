@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Linen Blend Casual Shirt">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0FDF4"/>
+      <stop offset="100%" stop-color="#DCFCE7"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <path d="M142 74 L172 68 L200 92 L228 68 L258 74 L294 126 L266 146 L254 130 L254 224 L146 224 L146 130 L134 146 L106 126 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+    <line x1="200" y1="92" x2="200" y2="224" stroke="#94A3B8" stroke-width="2"/>
+    <circle cx="200" cy="118" r="3" fill="#475569"/><circle cx="200" cy="148" r="3" fill="#475569"/><circle cx="200" cy="178" r="3" fill="#475569"/>
+  
+  </g>
+</svg>

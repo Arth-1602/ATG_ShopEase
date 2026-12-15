@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Insulated Steel Bottle">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <rect x="172" y="64" width="56" height="22" rx="6" fill="#334155"/>
+    <path d="M164 98 C164 86, 236 86, 236 98 L240 214 C240 222, 160 222, 160 214 Z" fill="#142B4A"/>
+    <rect x="162" y="138" width="76" height="36" fill="#2563EB" opacity="0.85"/>
+  
+  </g>
+</svg>

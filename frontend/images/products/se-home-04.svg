@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Soy Wax Scented Candle">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <rect x="150" y="114" width="100" height="106" rx="12" fill="#B45309"/>
+    <rect x="164" y="138" width="72" height="54" rx="6" fill="#FFFBEB"/>
+    <path d="M200 78 C210 94, 210 106, 200 108 C190 106, 190 94, 200 78 Z" fill="#F59E0B"/>
+  
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Aluminum Laptop Stand">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <polygon points="105,215 295,215 280,226 120,226" fill="#94A3B8"/>
+    <polygon points="130,215 245,112 260,120 148,215" fill="#CBD5E1"/>
+    <polygon points="118,125 268,95 276,108 124,138" fill="#64748B"/>
+    <rect x="145" y="102" width="105" height="6" rx="3" fill="#142B4A" transform="rotate(-11 195 105)"/>
+  
+  </g>
+</svg>

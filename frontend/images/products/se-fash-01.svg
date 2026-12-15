@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Cotton Crew T-Shirt">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <path d="M138 78 L168 70 C180 86, 220 86, 232 70 L262 78 L298 118 L270 144 L252 128 L252 224 L148 224 L148 128 L130 144 L102 118 Z" fill="#142B4A"/>
+    <path d="M172 72 C184 90, 216 90, 228 72" fill="none" stroke="#94A3B8" stroke-width="4"/>
+  
+  </g>
+</svg>

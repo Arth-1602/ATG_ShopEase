@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Wireless Headphones">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" rx="18" fill="url(#bg)"/>
+  <ellipse cx="200" cy="246" rx="105" ry="14" fill="#0F172A" opacity="0.07"/>
+  <g filter="url(#sh)">
+    
+    <path d="M125 160 C125 90, 275 90, 275 160" fill="none" stroke="#142B4A" stroke-width="14" stroke-linecap="round"/>
+    <path d="M133 155 C133 102, 267 102, 267 155" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+    <rect x="104" y="148" width="34" height="68" rx="16" fill="#142B4A"/>
+    <rect x="130" y="154" width="12" height="56" rx="6" fill="#334155"/>
+    <rect x="262" y="148" width="34" height="68" rx="16" fill="#142B4A"/>
+    <rect x="258" y="154" width="12" height="56" rx="6" fill="#334155"/>
+  
+  </g>
+</svg>
