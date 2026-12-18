@@ -5,7 +5,7 @@
 
 /* ---------- Hero Section (Homepage) ---------- */
 .hero {
-  background: linear-gradient(135deg, var(--color-navy) 0%, #1B3B66 60%, #1E40AF 100%);
+  background: linear-gradient(180deg, var(--color-navy) 0%, var(--color-midnight-navy) 100%);
   color: #FFFFFF;
   padding-block: var(--space-12);
 }
@@ -44,10 +44,11 @@
 
 .hero-title {
   margin: 0 0 var(--space-4);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2rem, 3.8vw, 2.85rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: #FFFFFF;
 }
 
 .hero-text {
@@ -187,6 +188,7 @@
 @media (min-width: 900px) {
   .product-grid {
     grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
   }
 }
 
@@ -200,6 +202,7 @@
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
   overflow: hidden;
   display: flex;
   flex-direction: column;
