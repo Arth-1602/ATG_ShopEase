@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <article class="order-card">
           <div class="order-card__header">
             <div>
-              <strong style="color: var(--color-navy); font-size: 1.05rem;">Order #${escapeHTML(order.orderNumber)}</strong>
+              <strong style="color: var(--color-text); font-size: 1.05rem;">Order #${escapeHTML(order.orderNumber)}</strong>
               <div class="text-muted" style="font-size: 0.85rem;">Placed on ${escapeHTML(dateStr)}</div>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center;">
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div class="text-secondary" style="font-size: 0.875rem;">
               Ship to: ${escapeHTML(order.shippingAddress.fullName)}, ${escapeHTML(order.shippingAddress.city)} - ${escapeHTML(order.shippingAddress.pinCode)}
             </div>
-            <div style="font-size: 1.05rem; font-weight: 800; color: var(--color-navy);">
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--color-text);">
               Total: ${formatINR(order.totalAmount)}
             </div>
           </div>

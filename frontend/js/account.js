@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="account-grid">
         <div class="card" style="padding: var(--space-6);">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
-            <h2 style="margin: 0; font-size: 1.2rem; color: var(--color-navy);">Profile Details</h2>
+            <h2 style="margin: 0; font-size: 1.2rem; color: var(--color-text);">Profile Details</h2>
             <span class="badge badge-primary">${escapeHTML(user.role || "customer")}</span>
           </div>
 
@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
 
         <div class="card" style="padding: var(--space-6);">
-          <h2 style="margin: 0 0 var(--space-4); font-size: 1.2rem; color: var(--color-navy);">Quick Access</h2>
+          <h2 style="margin: 0 0 var(--space-4); font-size: 1.2rem; color: var(--color-text);">Quick Access</h2>
           <div style="display: flex; flex-direction: column; gap: var(--space-3);">
             <a href="orders.html" class="btn btn-secondary" style="justify-content: space-between;">
               <span>Order History</span>
