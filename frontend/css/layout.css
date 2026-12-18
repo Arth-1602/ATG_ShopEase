@@ -171,13 +171,25 @@
   font-weight: 500;
   color: var(--color-text-secondary);
   padding-block: 0.45rem;
-  transition: color var(--transition-fast);
+  transform-origin: center bottom;
+  transition: color var(--transition-fast), transform var(--transition-dock);
   white-space: nowrap;
 }
 
 .nav-link:hover,
 .nav-link.is-active {
   color: var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-nav .nav-link:hover {
+    transform: scale(1.16);
+  }
+
+  .header-nav .nav-link:has(+ .nav-link:hover),
+  .header-nav .nav-link:hover + .nav-link {
+    transform: scale(1.07);
+  }
 }
 
 .nav-link.is-active {
@@ -214,12 +226,33 @@
   font-size: 0.9rem;
   font-weight: 500;
   border: 1px solid transparent;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-dock);
 }
 
-.icon-action:hover {
-  background-color: rgba(37, 99, 235, 0.07);
-  border-color: rgba(37, 99, 235, 0.14);
+.icon-action svg {
+  transition: transform var(--transition-dock);
+  transform-origin: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-action:hover {
+    background-color: rgba(37, 99, 235, 0.07);
+    border-color: rgba(37, 99, 235, 0.14);
+    transform: scale(1.04);
+  }
+
+  .icon-action:hover svg {
+    transform: scale(1.18);
+  }
+
+  .header-actions .icon-action:has(+ .icon-action:hover) svg,
+  .header-actions .icon-action:hover + .icon-action svg {
+    transform: scale(1.08);
+  }
+}
+
+.icon-action:active {
+  transform: scale(0.97);
 }
 
 .icon-action--account {

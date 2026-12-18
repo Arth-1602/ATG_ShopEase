@@ -179,9 +179,10 @@ button {
   line-height: 1.2;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-dock), transform var(--transition-dock);
   text-align: center;
   white-space: nowrap;
+  will-change: transform;
 }
 
 .btn:focus-visible {
@@ -189,8 +190,15 @@ button {
   box-shadow: var(--focus-ring);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    transform: scale(1.025);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.985);
 }
 
 .btn:disabled {
