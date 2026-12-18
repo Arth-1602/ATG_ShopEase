@@ -254,9 +254,42 @@ window.ShopEaseUI = (() => {
 
   function updateCartBadge() {
     const badge = document.getElementById("header-cart-count");
-    if (badge) {
-      badge.textContent = String(window.ShopEaseStorage.getCartCount());
+    if (!badge) return;
+    const nextVal = String(window.ShopEaseStorage.getCartCount());
+    if (badge.textContent !== nextVal) {
+      badge.textContent = nextVal;
+      badge.classList.remove("is-bumped");
+      void badge.offsetWidth;
+      badge.classList.add("is-bumped");
     }
+  }
+
+  function initScrollReveal() {
+    const prefersReduced =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || typeof IntersectionObserver === "undefined") return;
+
+    const sections = document.querySelectorAll("main .section");
+    if (!sections.length) return;
+
+    document.documentElement.classList.add("reveal-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+
+    sections.forEach((sec) => {
+      sec.classList.add("reveal-section");
+      observer.observe(sec);
+    });
   }
 
   function createProductCard(product) {
@@ -330,6 +363,7 @@ window.ShopEaseUI = (() => {
   document.addEventListener("DOMContentLoaded", async () => {
     renderHeader();
     renderFooter();
+    initScrollReveal();
     await window.ShopEaseStorage.init();
   });
 

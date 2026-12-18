@@ -32,13 +32,38 @@
   grid-template-columns: 1fr;
   gap: var(--space-8);
   align-items: center;
-  animation: hero-enter 320ms ease both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-grid {
-    animation: none;
-  }
+.hero-eyebrow {
+  animation: hero-enter 280ms ease 0ms both;
+}
+
+.hero-title {
+  animation: hero-enter 300ms ease 50ms both;
+}
+
+.hero-text {
+  animation: hero-enter 300ms ease 100ms both;
+}
+
+.hero-actions {
+  animation: hero-enter 300ms ease 150ms both;
+}
+
+.hero-visual {
+  animation: hero-enter 320ms ease 180ms both;
+}
+
+/* Scroll-Reveal Sections (visible by default if JS is disabled) */
+.reveal-ready .reveal-section {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.reveal-ready .reveal-section.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (min-width: 900px) {
@@ -719,6 +744,10 @@
   margin-top: var(--space-4);
 }
 
+.details-purchase-row .btn {
+  min-width: 0;
+}
+
 /* ---------- Cart & Checkout Two-Column Layout ---------- */
 .split-layout {
   display: grid;
@@ -812,8 +841,14 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-  position: sticky;
-  top: 88px;
+  box-shadow: var(--shadow-xs);
+}
+
+@media (min-width: 960px) {
+  .summary-card {
+    position: sticky;
+    top: 88px;
+  }
 }
 
 .summary-card__title {
@@ -963,8 +998,10 @@
 .order-line {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: var(--space-3);
   font-size: 0.925rem;
+  word-break: break-word;
 }
 
 .account-grid {

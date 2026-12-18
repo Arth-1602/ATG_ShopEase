@@ -45,8 +45,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 68px;
+  gap: var(--space-3);
+  min-height: 66px;
+}
+
+@media (min-width: 640px) {
+  .header-inner {
+    gap: var(--space-4);
+    min-height: 68px;
+  }
 }
 
 .brand-logo {
@@ -225,6 +232,17 @@
   border-radius: var(--radius-full);
   background-color: var(--color-primary);
   color: #FFFFFF;
+  transition: transform var(--transition-fast);
+}
+
+.cart-badge.is-bumped {
+  animation: badge-bump 260ms ease;
+}
+
+@keyframes badge-bump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.26); }
+  100% { transform: scale(1); }
 }
 
 .mobile-menu-btn {
@@ -255,6 +273,18 @@
 
 .mobile-drawer.is-open {
   display: block;
+  animation: drawer-open 180ms ease;
+}
+
+@keyframes drawer-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (min-width: 768px) {
