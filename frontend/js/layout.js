@@ -65,15 +65,27 @@ window.ShopEaseUI = (() => {
     const accountHref = user ? "account.html" : "login.html";
     const accountLabel = user ? escapeHTML(user.name.split(" ")[0]) : "Sign In";
 
+    const brandMarkSvg = `
+      <span class="brand-logo__mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 7h12l1 12H5L6 7Z"/>
+          <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+        </svg>
+      </span>
+    `;
+
     headerHost.innerHTML = `
       <a class="skip-link" href="#main-content">Skip to main content</a>
       <div class="announcement-bar">
-        <span><strong>ShopEase:</strong> Free shipping on orders ₹999+ &bull; Cash on Delivery &amp; Demo Checkout</span>
+        <div class="container announcement-bar__inner">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          <span><strong>ShopEase:</strong> Free shipping on orders ₹999+ &bull; Cash on Delivery &amp; Demo Checkout</span>
+        </div>
       </div>
       <header class="site-header">
         <div class="container header-inner">
           <a href="index.html" class="brand-logo" aria-label="ShopEase Home">
-            <span class="brand-logo__mark" aria-hidden="true">S</span>
+            ${brandMarkSvg}
             <span>ShopEase</span>
           </a>
 
@@ -187,7 +199,12 @@ window.ShopEaseUI = (() => {
           <div class="footer-grid">
             <div>
               <a href="index.html" class="footer-brand">
-                <span class="brand-logo__mark" aria-hidden="true">S</span>
+                <span class="brand-logo__mark brand-logo__mark--footer" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 7h12l1 12H5L6 7Z"/>
+                    <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                  </svg>
+                </span>
                 <span>ShopEase</span>
               </a>
               <p class="footer-desc">
@@ -202,6 +219,7 @@ window.ShopEaseUI = (() => {
                 <li><a href="products.html?category=electronics">Electronics</a></li>
                 <li><a href="products.html?category=fashion">Fashion</a></li>
                 <li><a href="products.html?category=home-living">Home &amp; Living</a></li>
+                <li><a href="products.html?category=accessories">Accessories</a></li>
               </ul>
             </div>
 
