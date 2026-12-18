@@ -84,6 +84,16 @@
   --shadow-lg: 0 10px 24px rgba(20, 43, 74, 0.1), 0 4px 8px rgba(20, 43, 74, 0.04);
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.16);
 
+  /* Liquid Glass Material Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-dark: rgba(15, 31, 53, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-border-subtle: rgba(229, 234, 241, 0.85);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(14px) saturate(150%);
+  --glass-shadow: 0 8px 28px rgba(20, 43, 74, 0.08), 0 1px 3px rgba(20, 43, 74, 0.05);
+
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-base: 200ms ease;
