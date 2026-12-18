@@ -95,6 +95,9 @@ async function createOrderFromCart(userId, payload) {
       .toString("hex")
       .toUpperCase()}`;
 
+    const now = new Date();
+    const estimatedDeliveryDate = new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000);
+
     const order = await Order.create({
       orderNumber,
       user: userId,
@@ -106,6 +109,24 @@ async function createOrderFromCart(userId, payload) {
       paymentMethod,
       paymentStatus,
       orderStatus: "Confirmed",
+      trackingSource: "Internal MVP Tracking",
+      estimatedDeliveryDate,
+      trackingEvents: [
+        {
+          milestone: "order_placed",
+          label: "Order placed",
+          description: "Your order has been received by ShopEase.",
+          location: "",
+          timestamp: now,
+        },
+        {
+          milestone: "order_confirmed",
+          label: "Order confirmed",
+          description: "Order details verified and queued for packing.",
+          location: "",
+          timestamp: now,
+        },
+      ],
     });
 
     // Clear cart ONLY after successful order creation

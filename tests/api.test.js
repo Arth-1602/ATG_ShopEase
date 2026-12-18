@@ -9,6 +9,7 @@ const { connectDB } = require("../backend/config/db");
 const { createApp } = require("../backend/app");
 const { seedProducts } = require("../backend/seed/seedProducts");
 const Product = require("../backend/models/Product");
+const User = require("../backend/models/User");
 
 /**
  * Simple cookie-jar + CSRF helper for Node's built-in fetch().
@@ -295,5 +296,165 @@ describe("ShopEase Full-Stack API & Security Tests", () => {
     });
     const stealOrder = await userB.request("GET", `/api/orders/${orderRes.data.order._id}`);
     assert.equal(stealOrder.status, 404);
+  });
+
+  it("supports order tracking milestones, admin-only updates, delivery partner, and return/refund lifecycle", async () => {
+    const customer = new TestClient(baseUrl);
+    await customer.request("POST", "/api/auth/register", {
+      name: "Meera Kapoor",
+      email: "meera@example.com",
+      password: "Password123",
+    });
+
+    const item = await Product.findOne({ sku: "se-elec-02" }); // price 1999
+    await customer.request("POST", "/api/cart/items", {
+      productId: item._id.toString(),
+      quantity: 2,
+    });
+
+    const orderRes = await customer.request("POST", "/api/orders", {
+      shippingAddress: {
+        fullName: "Meera Kapoor",
+        phone: "9876501234",
+        address: "18 Park Street",
+        city: "Kolkata",
+        state: "West Bengal",
+        pinCode: "700016",
+      },
+      paymentMethod: "Cash on Delivery",
+    });
+    assert.equal(orderRes.status, 201);
+    const orderId = orderRes.data.order._id;
+
+    // 1. Initial tracking state: placed & confirmed only, future milestones pending, no delivery partner
+    const track1 = await customer.request("GET", `/api/orders/${orderId}/tracking`);
+    assert.equal(track1.status, 200);
+    assert.equal(track1.data.tracking.deliveryPartner, null);
+    assert.equal(track1.data.tracking.returnPolicy.canRequestReturn, false);
+    assert.equal(track1.data.tracking.milestones[0].state, "completed");
+    assert.equal(track1.data.tracking.milestones[1].state, "current");
+    assert.equal(track1.data.tracking.milestones[6].state, "pending");
+
+    // 2. Non-delivered order cannot be returned
+    const earlyReturn = await customer.request("POST", "/api/returns", {
+      orderId,
+      productId: item._id.toString(),
+      quantity: 1,
+      reason: "Damaged product",
+    });
+    assert.equal(earlyReturn.status, 400);
+
+    // 3. Customer cannot update tracking or assign delivery partner (403)
+    const unauthUpdate = await customer.request("PATCH", `/api/orders/${orderId}/tracking`, {
+      milestone: "delivered",
+    });
+    assert.equal(unauthUpdate.status, 403);
+
+    const unauthPartner = await customer.request("PATCH", `/api/orders/${orderId}/delivery-partner`, {
+      partnerName: "Ravi",
+    });
+    assert.equal(unauthPartner.status, 403);
+
+    // 4. Create admin user & update tracking + delivery partner + mark delivered
+    const admin = new TestClient(baseUrl);
+    await admin.request("POST", "/api/auth/register", {
+      name: "ShopEase Admin",
+      email: "admin@shopease.local",
+      password: "AdminPass123",
+    });
+    await User.updateOne({ email: "admin@shopease.local" }, { $set: { role: "admin" } });
+
+    const partnerRes = await admin.request("PATCH", `/api/orders/${orderId}/delivery-partner`, {
+      partnerName: "Arjun Rao",
+      carrierName: "ShopEase Express",
+      contactPhone: "9811122233",
+      trackingRef: "SE-TRK-9001",
+    });
+    assert.equal(partnerRes.status, 200);
+    assert.equal(partnerRes.data.tracking.deliveryPartner.maskedContact, "******2233");
+
+    const shipRes = await admin.request("PATCH", `/api/orders/${orderId}/tracking`, {
+      milestone: "shipped",
+      description: "Dispatched from Bengaluru hub.",
+      location: "Bengaluru",
+    });
+    assert.equal(shipRes.status, 200);
+    assert.equal(shipRes.data.tracking.orderStatus, "Shipped");
+
+    const delivRes = await admin.request("PATCH", `/api/orders/${orderId}/tracking`, {
+      milestone: "delivered",
+      description: "Handed over to recipient.",
+      location: "Kolkata",
+    });
+    assert.equal(delivRes.status, 200);
+    assert.equal(delivRes.data.tracking.orderStatus, "Delivered");
+    assert.ok(delivRes.data.tracking.deliveredAt);
+    assert.equal(delivRes.data.tracking.returnPolicy.canRequestReturn, true);
+
+    // 5. Invalid image evidence rejected
+    const badImg = await customer.request("POST", "/api/returns", {
+      orderId,
+      productId: item._id.toString(),
+      quantity: 1,
+      reason: "Damaged product",
+      evidenceImages: ["data:text/plain;base64,SGVsbG8="],
+    });
+    assert.equal(badImg.status, 400);
+
+    // 6. Valid return request succeeds with server-calculated refund amount
+    const retRes = await customer.request("POST", "/api/returns", {
+      orderId,
+      productId: item._id.toString(),
+      quantity: 1,
+      reason: "Damaged product",
+      description: "Outer box was dented.",
+      evidenceImages: ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="],
+    });
+    assert.equal(retRes.status, 201);
+    assert.equal(retRes.data.returnRequest.refund.amount, 1999);
+    assert.equal(retRes.data.returnRequest.refund.status, "Pending");
+    const returnId = retRes.data.returnRequest._id;
+
+    // 7. Duplicate return rejected (409)
+    const dupRet = await customer.request("POST", "/api/returns", {
+      orderId,
+      productId: item._id.toString(),
+      quantity: 1,
+      reason: "Defective product",
+    });
+    assert.equal(dupRet.status, 409);
+
+    // 8. Customer cannot update return status (403); Admin updates return & completes refund
+    const custRetPatch = await customer.request("PATCH", `/api/returns/${returnId}/status`, {
+      status: "Approved",
+    });
+    assert.equal(custRetPatch.status, 403);
+
+    const adminRetPatch = await admin.request("PATCH", `/api/returns/${returnId}/status`, {
+      status: "Approved",
+      description: "Approved after photo check.",
+    });
+    assert.equal(adminRetPatch.status, 200);
+    assert.equal(adminRetPatch.data.returnRequest.status, "Approved");
+
+    const adminRefundPatch = await admin.request("PATCH", `/api/returns/${returnId}/refund`, {
+      status: "Completed",
+    });
+    assert.equal(adminRefundPatch.status, 200);
+    assert.equal(adminRefundPatch.data.returnRequest.refund.status, "Completed");
+    assert.ok(adminRefundPatch.data.returnRequest.refund.referenceId);
+    assert.ok(adminRefundPatch.data.returnRequest.refund.completedAt);
+
+    // 9. Another user cannot view customer's tracking or return
+    const outsider = new TestClient(baseUrl);
+    await outsider.request("POST", "/api/auth/register", {
+      name: "Outsider",
+      email: "outsider@example.com",
+      password: "Password123",
+    });
+    const stealTrack = await outsider.request("GET", `/api/orders/${orderId}/tracking`);
+    assert.equal(stealTrack.status, 404);
+    const stealRet = await outsider.request("GET", `/api/returns/${returnId}`);
+    assert.equal(stealRet.status, 404);
   });
 });

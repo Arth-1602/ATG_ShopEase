@@ -12,6 +12,7 @@ const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const returnRoutes = require("./routes/returnRoutes");
 
 /**
  * Creates and configures the Express application.
@@ -45,8 +46,8 @@ function createApp({ mongoUrl, sessionSecret }) {
     })
   );
 
-  // Body parsing with size limit
-  app.use(express.json({ limit: "100kb" }));
+  // Body parsing with size limit (supports validated small return evidence images)
+  app.use(express.json({ limit: "2mb" }));
   app.use(sanitizeMiddleware);
 
   // Persistent MongoDB-backed sessions with HTTP-only cookies
@@ -86,6 +87,7 @@ function createApp({ mongoUrl, sessionSecret }) {
   app.use("/api", productRoutes);
   app.use("/api/cart", cartRoutes);
   app.use("/api/orders", orderRoutes);
+  app.use("/api/returns", returnRoutes);
 
   // Serve static frontend files on the same origin
   const frontendDir = path.join(__dirname, "..", "frontend");

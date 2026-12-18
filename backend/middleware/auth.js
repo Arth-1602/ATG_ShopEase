@@ -28,4 +28,17 @@ async function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+/**
+ * Restricts routes to authenticated admin users.
+ */
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== "admin") {
+    return res.status(403).json({
+      ok: false,
+      message: "Administrator access required.",
+    });
+  }
+  next();
+}
+
+module.exports = { requireAuth, requireAdmin };
